@@ -21,7 +21,7 @@ The history has two commits: `Broken: ...` (as received) and the fix on top. `gi
 ## Reproduce
 ```bash
 npm install
-git checkout HEAD~1 && npm test   # 3-4 failures = the bug
+git checkout HEAD~1 && npm test   # 4 failures = the bug
 git checkout -        && npm test  # 7 passing
 ```
 Requires Node 22+ (uses the built-in `node:sqlite`). Signatures are real: tests sign payloads with `stripe.webhooks.generateTestHeaderString` and the app verifies with `constructEvent`.
