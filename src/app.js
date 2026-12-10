@@ -1,7 +1,7 @@
 import express from 'express';
 import Stripe from 'stripe';
 
-// `mailer.sendReceipt` is the transactional-email provider. It can be down.
+// mailer is the email provider (it can be down)
 export async function drainOutbox(db, mailer) {
   for (const row of db.prepare('select id,payload from outbox where sent_at is null order by id').all()) {
     const { userId, credits } = JSON.parse(row.payload);
@@ -28,9 +28,7 @@ export function createApp({ db, webhookSecret, mailer }) {
       const credits = Number(s.metadata.credits);
 
       try {
-        // One transaction: claim the event id + credit + ledger + queue the receipt.
-        // PRIMARY KEY on event_id makes a duplicate delivery a no-op, even when
-        // two deliveries race.
+        // claim the event id and credit in one transaction; a repeat delivery inserts nothing
         db.exec('begin immediate');
         try {
           const claimed = db.prepare('insert or ignore into processed_events(event_id) values (?)').run(event.id);
@@ -46,9 +44,9 @@ export function createApp({ db, webhookSecret, mailer }) {
         } catch (e) { db.exec('rollback'); throw e; }
       } catch (err) {
         console.error('webhook failed', err.message);
-        return res.status(500).send('error');         // genuine failure -> Stripe retries, safely
+        return res.status(500).send('error');         // Stripe retries, which is safe now
       }
-      // Best-effort, outside the money path. Failure leaves the row in the outbox for a worker.
+      // email is best effort, a failure leaves the row in the outbox
       drainOutbox(db, mailer).catch(() => {});
     }
     res.json({ received: true });

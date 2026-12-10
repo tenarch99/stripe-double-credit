@@ -8,9 +8,9 @@ export function openDb(file = ':memory:') {
       id integer primary key autoincrement,
       user_id text not null, delta integer not null, reason text not null, stripe_event text
     );
-    -- Idempotency: one row per Stripe event id we have fully processed.
+    -- one row per Stripe event already handled
     create table if not exists processed_events (event_id text primary key, processed_at text not null default (datetime('now')));
-    -- Receipts are queued, never sent inline: a mail outage must not fail the webhook.
+    -- receipts wait here so a mail outage cannot fail the webhook
     create table if not exists outbox (id integer primary key autoincrement, kind text not null, payload text not null, sent_at text);
   `);
   return db;
