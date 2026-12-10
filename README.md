@@ -1,5 +1,7 @@
 # Rescue #2 — Stripe webhook firing twice and double-crediting
 
+![before and after test runs](docs/before-after.png)
+
 **Symptom:** "Some customers got double credits" / "balance is higher than what they paid for".
 **Root cause (two bugs that compound):**
 1. The handler credits on *every delivery* of `checkout.session.completed`. Stripe delivers at-least-once, so duplicates are normal.
