@@ -10,7 +10,7 @@
 > Self-built demo repo that reproduces a very common failure pattern. It is not a client project.
 
 ## Before / after
-The history has two commits: `Broken: ...` (as received) and the fix on top. `git diff HEAD~1` is the whole rescue.
+The tag `broken` marks the version as received; `main` has the fix on top. `git diff broken main -- src api vite.config.js` is the whole rescue.
 
 | Scenario | Before | After |
 |---|---|---|
@@ -23,8 +23,8 @@ The history has two commits: `Broken: ...` (as received) and the fix on top. `gi
 ## Reproduce
 ```bash
 npm install
-git checkout HEAD~1 && npm test   # 4 failures = the bug
-git checkout -        && npm test  # 7 passing
+git checkout broken && npm test   # 4 failures = the bug
+git checkout main   && npm test  # 7 passing
 ```
 Requires Node 22+ (uses the built-in `node:sqlite`). Signatures are real: tests sign payloads with `stripe.webhooks.generateTestHeaderString` and the app verifies with `constructEvent`.
 
