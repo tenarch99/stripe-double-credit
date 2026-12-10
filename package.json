@@ -1,0 +1,14 @@
+{
+  "name": "stripe-webhook-double-credit-rescue",
+  "version": "1.0.0",
+  "description": "Rescue: Stripe webhook firing twice and double-crediting",
+  "scripts": {
+    "test": "node --test test/webhook.test.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "express": "^5.3.0",
+    "stripe": "^23.3.0"
+  },
+  "private": true
+}
